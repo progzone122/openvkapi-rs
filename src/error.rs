@@ -9,6 +9,9 @@ pub enum ApiError {
     #[error("API returned an error: {code} - {message}")]
     OpenVk { code: i32, message: String },
 
+    #[error("Builder error: {0}")]
+    Builder(String),
+
     #[error("Unknown error")]
-    Unknown
+    Unknown,
 }

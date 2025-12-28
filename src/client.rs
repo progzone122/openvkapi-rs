@@ -1,4 +1,4 @@
-use serde::de::DeserializeOwned;
+use serde::{Serialize, de::DeserializeOwned};
 
 use crate::{error::ApiError, models::OpenVkResponse};
 
@@ -18,11 +18,15 @@ impl Client {
         }
     }
 
-    pub(crate) async fn call<T: DeserializeOwned>(
+    pub(crate) async fn call<T, P>(
         &self,
         method: &str,
-        params: &[(&str, &str)],
-    ) -> Result<T, ApiError> {
+        params: &P,
+    ) -> Result<T, ApiError>
+    where
+        T: DeserializeOwned,
+        P: Serialize,
+    {
         let url = format!("{}/method/{}", self.base_url, method);
 
         let response = self
