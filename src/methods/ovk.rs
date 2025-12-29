@@ -2,8 +2,8 @@ use async_trait::async_trait;
 use derive_builder::Builder;
 use serde::Serialize;
 
-use crate::methods::RequestBuilder;
-use crate::models::ovk::AboutInstanceResponse;
+use crate::methods::{ApiRequest, RequestBuilder};
+use crate::models::ovk::{AboutInstanceResponse, TestResponse};
 use crate::{client::Client, error::ApiError};
 
 pub struct OvkCategory<'a> {
@@ -18,15 +18,27 @@ impl<'a> OvkCategory<'a> {
     /// Returns the information about access token.
     ///
     /// https://docs.ovk.to/openvk_engine/api/methods/ovk/test
-    pub fn test(&'a self) -> TestRequest<'a> {
-        TestRequest::new(self.client)
+    pub fn test(&'a self) -> ApiRequest<'a, TestParams, TestResponse> {
+        ApiRequest::new(
+            self.client,
+            "ovk.test", 
+            TestParamsBuilder::default()
+                .build()
+                .unwrap()
+        )
     }
 
     /// Returns the OpenVK version installed on an instance.
     ///
     /// https://docs.ovk.to/openvk_engine/api/methods/ovk/version
-    pub fn version(&'a self) -> VersionRequest<'a> {
-        VersionRequest::new(self.client)
+    pub fn version(&'a self) -> ApiRequest<'a, VersionParams, String> {
+        ApiRequest::new(
+            self.client,
+            "ovk.version",
+            VersionParamsBuilder::default()
+                .build()
+                .unwrap()
+        )
     }
 
     /// Returns: "крылышки".
@@ -49,58 +61,10 @@ impl<'a> OvkCategory<'a> {
 #[builder(setter(into))]
 pub struct TestParams {}
 
-pub struct TestRequest<'a> {
-    client: &'a Client,
-    builder: TestParamsBuilder
-}
-
-impl<'a> TestRequest<'a> {
-    pub fn new(client: &'a Client) -> Self {
-        Self {
-            client,
-            builder: TestParamsBuilder::default(),
-        }
-    }
-}
-
-#[async_trait]
-impl<'a> RequestBuilder for TestRequest<'a> {
-    type Response = String;
-
-    async fn send(self) -> Result<Self::Response, ApiError> {
-        let params = self.builder.build().map_err(|e| ApiError::Builder(e.to_string()))?;
-        self.client.call("ovk.test", &params).await
-    }
-}
-
 // version
 #[derive(Default, Builder, Serialize)]
 #[builder(setter(into))]
 pub struct VersionParams {}
-
-pub struct VersionRequest<'a> {
-    client: &'a Client,
-    builder: VersionParamsBuilder
-}
-
-impl<'a> VersionRequest<'a> {
-    pub fn new(client: &'a Client) -> Self {
-        Self {
-            client,
-            builder: VersionParamsBuilder::default(),
-        }
-    }
-}
-
-#[async_trait]
-impl<'a> RequestBuilder for VersionRequest<'a> {
-    type Response = String;
-
-    async fn send(self) -> Result<Self::Response, ApiError> {
-        let params = self.builder.build().map_err(|e| ApiError::Builder(e.to_string()))?;
-        self.client.call("ovk.version", &params).await
-    }
-}
 
 // chicken_wings
 #[derive(Default, Builder, Serialize)]
