@@ -44,8 +44,14 @@ impl<'a> OvkMethods<'a> {
     /// Returns: "крылышки".
     ///
     /// https://docs.ovk.to/openvk_engine/api/methods/ovk/chickenWings
-    pub fn chicken_wings(&'a self) -> ChickenWingsRequest<'a> {
-        ChickenWingsRequest::new(self.client)
+    pub fn chicken_wings(&'a self) -> ApiRequest<'a, ChickenWingsParams, String> {
+        ApiRequest::new(
+            self.client,
+            "ovk.chicken_wings",
+            ChickenWingsParamsBuilder::default()
+                .build()
+                .unwrap()
+        )
     }
 
     /// Returns information about the instance, including stats, administrators, most popular groups and links.
