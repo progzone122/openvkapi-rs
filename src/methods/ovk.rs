@@ -6,11 +6,11 @@ use crate::methods::{ApiRequest, RequestBuilder};
 use crate::models::ovk::{AboutInstanceResponse, TestResponse};
 use crate::{client::Client, error::ApiError};
 
-pub struct OvkCategory<'a> {
+pub struct OvkMethods<'a> {
     client: &'a Client,
 }
 
-impl<'a> OvkCategory<'a> {
+impl<'a> OvkMethods<'a> {
     pub fn new(client: &'a Client) -> Self {
         Self { client }
     }

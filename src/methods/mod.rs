@@ -5,11 +5,11 @@ use std::marker::PhantomData;
 use async_trait::async_trait;
 use serde::Serialize;
 
-use crate::{client::Client, error::ApiError, methods::ovk::OvkCategory};
+use crate::{client::Client, error::ApiError, methods::ovk::{OvkMethods}};
 
 impl Client {
-    pub fn ovk(&self) -> OvkCategory<'_> {
-        OvkCategory::new(self)
+    pub fn ovk(&self) -> OvkMethods<'_> {
+        OvkMethods::new(self)
     }
 }
 
