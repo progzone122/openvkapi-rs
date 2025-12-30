@@ -1,6 +1,6 @@
 pub mod groups;
 pub mod ovk;
-pub mod users;
+pub mod user;
 
 use serde::Deserialize;
 

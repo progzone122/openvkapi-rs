@@ -102,23 +102,23 @@ impl<'a> RequestBuilder for ChickenWingsRequest<'a> {
 }
 
 // about_instance
-#[derive(Default, Builder, Serialize)]
-#[builder(setter(into))]
+#[derive(Debug, Default, Builder, Serialize)]
+#[builder(
+    setter(into, strip_option),
+    default
+)]
 pub struct AboutInstanceParams {
-    #[builder(default)]
     #[serde(skip_serializing_if = "Option::is_none")]
     fields: Option<Vec<AboutInstanceFields>>,
 
-    #[builder(default)]
     #[serde(skip_serializing_if = "Option::is_none")]
     admin_fields: Option<Vec<AboutInstanceFields>>,
 
-    #[builder(default)]
     #[serde(skip_serializing_if = "Option::is_none")]
     group_fields: Option<Vec<AboutInstanceFields>>,
 }
 
-#[derive(Serialize, Clone, Copy)]
+#[derive(Debug, Serialize, Clone, Copy)]
 #[serde(rename_all = "snake_case")]
 pub enum AboutInstanceFields {
     Statistics,
@@ -129,7 +129,7 @@ pub enum AboutInstanceFields {
 
 pub struct AboutInstanceRequest<'a> {
     client: &'a Client,
-    builder: AboutInstanceParamsBuilder,
+    pub builder: AboutInstanceParamsBuilder,
 }
 
 impl<'a> AboutInstanceRequest<'a> {
@@ -141,17 +141,17 @@ impl<'a> AboutInstanceRequest<'a> {
     }
 
     pub fn fields(mut self, v: impl Into<Vec<AboutInstanceFields>>) -> Self {
-        self.builder.fields(Some(v.into()));
+        self.builder.fields(v);
         self
     }
 
     pub fn admin_fields(mut self, v: impl Into<Vec<AboutInstanceFields>>) -> Self {
-        self.builder.admin_fields(Some(v.into()));
+        self.builder.admin_fields(v);
         self
     }
 
     pub fn group_fields(mut self, v: impl Into<Vec<AboutInstanceFields>>) -> Self {
-        self.builder.group_fields(Some(v.into()));
+        self.builder.group_fields(v);
         self
     }
 }

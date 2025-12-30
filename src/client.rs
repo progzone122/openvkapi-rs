@@ -27,15 +27,22 @@ impl Client {
         T: DeserializeOwned,
         P: Serialize,
     {
-        let url = format!("{}/method/{}", self.base_url, method);
+   
+        let mut params_query = serde_url_params::to_string(&params)
+            .map_err(|e| ApiError::SerializationUrlencoded(e))?;
+        
+        if !self.token.is_empty() {
+            if !params_query.is_empty() {
+                params_query.push('&');
+            }
+            params_query.push_str(&format!("access_token={}", self.token));
+        }
+        
+        let url = format!("{}/method/{}?{}", self.base_url, method, params_query);
+        
+        println!("[DBG] builded url: {:?}", &url);
 
-        let response = self
-            .http
-            .get(&url)
-            .query(&[("access_token", &self.token)])
-            .query(params)
-            .send()
-            .await?;
+        let response = self.http.get(&url).send().await?;
 
         let text = response.text().await?;
 

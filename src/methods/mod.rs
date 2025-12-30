@@ -1,15 +1,19 @@
 pub mod ovk;
+pub mod user;
 
 use std::marker::PhantomData;
 
 use async_trait::async_trait;
 use serde::Serialize;
 
-use crate::{client::Client, error::ApiError, methods::ovk::{OvkMethods}};
+use crate::{client::Client, error::ApiError, methods::ovk::OvkMethods, methods::user::UserMethods};
 
 impl Client {
     pub fn ovk(&self) -> OvkMethods<'_> {
         OvkMethods::new(self)
+    }
+    pub fn user(&self) -> UserMethods<'_> {
+        UserMethods::new(self)
     }
 }
 

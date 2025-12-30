@@ -1,6 +1,6 @@
 use serde::Deserialize;
 
-use crate::models::{groups, users};
+use crate::models::{groups, user};
 
 // ovk.test
 #[derive(Debug, Deserialize)]
@@ -14,10 +14,10 @@ pub struct TestResponse {
 // https://docs.ovk.to/openvk_engine/api/methods/ovk/aboutInstance
 #[derive(Debug, Deserialize)]
 pub struct AboutInstanceResponse {
-    pub statistics: Statistics,
-    pub popular_groups: PopularGroups,
-    pub administrators: Administrators,
-    pub links: Links,
+    pub statistics: Option<Statistics>,
+    pub popular_groups: Option<PopularGroups>,
+    pub administrators: Option<Administrators>,
+    pub links: Option<Links>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -32,7 +32,7 @@ pub struct Statistics {
 #[derive(Debug, Deserialize)]
 pub struct Administrators {
     pub count: usize,
-    pub items: Vec<users::User>,
+    pub items: Vec<user::User>,
 }
 
 #[derive(Debug, Deserialize)]
