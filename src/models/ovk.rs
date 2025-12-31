@@ -14,9 +14,13 @@ pub struct TestResponse {
 // https://docs.ovk.to/openvk_engine/api/methods/ovk/aboutInstance
 #[derive(Debug, Deserialize)]
 pub struct AboutInstanceResponse {
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub statistics: Option<Statistics>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub popular_groups: Option<PopularGroups>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub administrators: Option<Administrators>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub links: Option<Links>,
 }
 
