@@ -1,6 +1,6 @@
 use serde::{Serialize, de::DeserializeOwned};
 
-use crate::{error::ApiError, models::OpenVkResponse};
+use crate::{error::ApiError, methods::RequestBuilder, models::{OpenVkResponse, ovk::TestResponse}};
 
 #[derive(Debug)]
 pub struct Client {
@@ -10,11 +10,11 @@ pub struct Client {
 }
 
 impl Client {
-    pub fn new(token: String, base_url: String) -> Self {
+    pub fn new(token: impl Into<String>, base_url: impl Into<String>) -> Self {
         Self {
             http: reqwest::Client::new(),
-            base_url,
-            token,
+            base_url: base_url.into(),
+            token: token.into(),
         }
     }
 
@@ -99,5 +99,14 @@ impl Client {
         full_response.response.ok_or_else(|| {
             ApiError::Serialization(serde::de::Error::custom("Missing response field"))
         })
+    }
+    
+    pub fn set_token(&mut self, token: impl Into<String>) {
+        self.token = token.into()
+    }
+    
+    pub async fn validate_token(&self) -> Result<bool, ApiError> {
+        let resp = self.ovk().test().send().await?;
+        Ok(resp.authorized)
     }
 }
