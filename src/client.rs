@@ -18,7 +18,7 @@ impl Client {
         }
     }
 
-    pub(crate) async fn call<T, P>(
+    pub(crate) async fn get<T, P>(
         &self,
         method: &str,
         params: &P,
@@ -27,7 +27,6 @@ impl Client {
         T: DeserializeOwned,
         P: Serialize,
     {
-   
         let mut params_query = serde_url_params::to_string(&params)
             .map_err(|e| ApiError::SerializationUrlencoded(e))?;
         
@@ -40,10 +39,49 @@ impl Client {
         
         let url = format!("{}/method/{}?{}", self.base_url, method, params_query);
         
-        println!("[DBG] builded url: {:?}", &url);
+        println!("[DBG] GET url: {:?}", &url);
 
         let response = self.http.get(&url).send().await?;
+        self.handle_response(response).await
+    }
 
+    pub(crate) async fn post<T, P>(
+        &self,
+        method: &str,
+        params: &P,
+    ) -> Result<T, ApiError>
+    where
+        T: DeserializeOwned,
+        P: Serialize,
+    {
+        let url = format!("{}/method/{}", self.base_url, method);
+        
+        println!("[DBG] POST url: {:?}", &url);
+
+        let mut form = serde_url_params::to_string(&params)
+            .map_err(|e| ApiError::SerializationUrlencoded(e))?;
+        
+        if !self.token.is_empty() {
+            if !form.is_empty() {
+                form.push('&');
+            }
+            form.push_str(&format!("access_token={}", self.token));
+        }
+
+        let response = self.http
+            .post(&url)
+            .header("Content-Type", "application/x-www-form-urlencoded")
+            .body(form)
+            .send()
+            .await?;
+            
+        self.handle_response(response).await
+    }
+
+    async fn handle_response<T: DeserializeOwned>(
+        &self,
+        response: reqwest::Response,
+    ) -> Result<T, ApiError> {
         let text = response.text().await?;
 
         let full_response: OpenVkResponse<T> = serde_json::from_str(&text).map_err(|e| {

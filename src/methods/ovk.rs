@@ -97,7 +97,7 @@ impl<'a> RequestBuilder for ChickenWingsRequest<'a> {
 
     async fn send(self) -> Result<Self::Response, ApiError> {
         let params = self.builder.build().map_err(|e| ApiError::Builder(e.to_string()))?;
-        self.client.call("ovk.chickenWings", &params).await
+        self.client.get("ovk.chickenWings", &params).await
     }
 }
 
@@ -162,6 +162,6 @@ impl<'a> RequestBuilder for AboutInstanceRequest<'a> {
 
     async fn send(self) -> Result<Self::Response, ApiError> {
         let params = self.builder.build().map_err(|e| ApiError::Builder(e.to_string()))?;
-        self.client.call("ovk.aboutInstance", &params).await
+        self.client.get("ovk.aboutInstance", &params).await
     }
 }

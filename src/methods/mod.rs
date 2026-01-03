@@ -17,6 +17,12 @@ impl Client {
     }
 }
 
+#[derive(Debug, Clone, Copy)]
+pub enum HttpMethod {
+    Get,
+    Post,
+}
+
 #[async_trait::async_trait]
 pub trait RequestBuilder {
     type Response;
@@ -28,6 +34,7 @@ pub struct ApiRequest<'a, P, R> {
     pub(crate) client: &'a Client,
     pub(crate) method: &'static str,
     pub(crate) params: P,
+    pub(crate) http_method: HttpMethod,
     _response: std::marker::PhantomData<R>,
 }
 
@@ -37,8 +44,19 @@ impl<'a, P, R> ApiRequest<'a, P, R> {
             client,
             method,
             params,
+            http_method: HttpMethod::Get,
             _response: PhantomData
         }
+    }
+    
+    pub fn post(mut self) -> Self {
+        self.http_method = HttpMethod::Post;
+        self
+    }
+    
+    pub fn get(mut self) -> Self {
+        self.http_method = HttpMethod::Get;
+        self
     }
 }
 
@@ -51,6 +69,9 @@ where
     type Response = R;
 
     async fn send(self) -> Result<Self::Response, ApiError> {
-        self.client.call(self.method, &self.params).await
+        match self.http_method {
+            HttpMethod::Get => self.client.get(self.method, &self.params).await,
+            HttpMethod::Post => self.client.post(self.method, &self.params).await,
+        }
     }
 }
