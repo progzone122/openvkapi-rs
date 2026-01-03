@@ -1,20 +1,26 @@
 use serde::{Serialize, de::DeserializeOwned};
 
-use crate::{error::ApiError, methods::RequestBuilder, models::{OpenVkResponse, ovk::TestResponse}};
+use crate::{error::ApiError, methods::RequestBuilder, models::OpenVkResponse};
 
 #[derive(Debug)]
 pub struct Client {
     http: reqwest::Client,
     base_url: String,
     token: String,
+    client_name: String
 }
 
 impl Client {
-    pub fn new(token: impl Into<String>, base_url: impl Into<String>) -> Self {
+    pub fn new(base_url: impl Into<String>, client_name: Option<impl Into<String>>) -> Self {
+        let client_name: String = client_name
+            .map(|s| s.into())
+            .unwrap_or("openvkapi-rs".to_string());
+            
         Self {
             http: reqwest::Client::new(),
             base_url: base_url.into(),
-            token: token.into(),
+            token: String::new(),
+            client_name
         }
     }
 

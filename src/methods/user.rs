@@ -8,7 +8,7 @@ pub struct UserMethods<'a> {
 }
 
 impl<'a> UserMethods<'a> {
-    pub fn new(client: &'a Client) -> Self{
+    pub fn new(client: &'a Client) -> Self {
         Self { client }
     }
     pub fn get(&'a self) -> ApiRequest<'a, GetParams, User> {
