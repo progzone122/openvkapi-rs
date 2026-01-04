@@ -7,21 +7,21 @@ pub struct Client {
     http: reqwest::Client,
     base_url: String,
     token: String,
+    #[allow(dead_code)]
     client_name: String
 }
 
 impl Client {
-    pub fn new(base_url: impl Into<String>, client_name: Option<impl Into<String>>) -> Self {
-        let client_name: String = client_name
-            .map(|s| s.into())
-            .unwrap_or("openvkapi-rs".to_string());
-            
+    pub fn new(base_url: impl Into<String>) -> Self {       
         Self {
-            http: reqwest::Client::new(),
             base_url: base_url.into(),
-            token: String::new(),
-            client_name
+            ..Default::default()
         }
+    }
+    
+    pub fn with_client_name(mut self, client_name: impl Into<String>) -> Self {
+        self.client_name = client_name.into();
+        self
     }
 
     pub(crate) async fn get<T, P>(
@@ -114,5 +114,16 @@ impl Client {
     pub async fn validate_token(&self) -> Result<bool, ApiError> {
         let resp = self.ovk().test().send().await?;
         Ok(resp.authorized)
+    }
+}
+
+impl Default for Client {
+    fn default() -> Self {
+        Self {
+            http: reqwest::Client::new(),
+            base_url: String::from("http://localhost:8080"),
+            token: String::new(),
+            client_name: String::from("openvkapi-rs"),
+        }
     }
 }
