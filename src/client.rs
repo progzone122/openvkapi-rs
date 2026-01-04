@@ -23,7 +23,29 @@ impl Client {
         self.client_name = client_name.into();
         self
     }
+    
+    pub fn set_token(&mut self, token: impl Into<String>) {
+        self.token = token.into()
+    }
+    
+    pub async fn validate_token(&self) -> Result<bool, ApiError> {
+        let resp = self.ovk().test().send().await?;
+        Ok(resp.authorized)
+    }
+}
 
+impl Default for Client {
+    fn default() -> Self {
+        Self {
+            http: reqwest::Client::new(),
+            base_url: String::from("http://localhost:8080"),
+            token: String::new(),
+            client_name: String::from("openvkapi-rs"),
+        }
+    }
+}
+
+impl Client {
     pub(crate) async fn get<T, P>(
         &self,
         method: &str,
@@ -105,25 +127,5 @@ impl Client {
         full_response.response.ok_or_else(|| {
             ApiError::Serialization(serde::de::Error::custom("Missing response field"))
         })
-    }
-    
-    pub fn set_token(&mut self, token: impl Into<String>) {
-        self.token = token.into()
-    }
-    
-    pub async fn validate_token(&self) -> Result<bool, ApiError> {
-        let resp = self.ovk().test().send().await?;
-        Ok(resp.authorized)
-    }
-}
-
-impl Default for Client {
-    fn default() -> Self {
-        Self {
-            http: reqwest::Client::new(),
-            base_url: String::from("http://localhost:8080"),
-            token: String::new(),
-            client_name: String::from("openvkapi-rs"),
-        }
     }
 }
