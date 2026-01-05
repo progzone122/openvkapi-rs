@@ -117,99 +117,47 @@ impl Client {
             
         self.handle_response(response).await
     }
-    
-    pub(crate) async fn get_raw<T, P>(
-        &self,
-        method: &str,
-        params: &P,
-        raw_path: bool,
-    ) -> Result<T, ApiError>
-    where
-        T: DeserializeOwned,
-        P: Serialize,
-    {
-        let mut params_query = serde_url_params::to_string(&params)
-            .map_err(|e| ApiError::SerializationUrlencoded(e))?;
-        
-        if !self.token.is_empty() {
-            if !params_query.is_empty() {
-                params_query.push('&');
-            }
-            params_query.push_str(&format!("access_token={}", self.token));
-        }
 
-        let url = if raw_path {
-            format!("{}/{}?{}", self.base_url, method, params_query)
-        } else {
-            format!("{}/method/{}?{}", self.base_url, method, params_query)
-        };
-
-        println!("[DBG] GET RAW url: {:?}", &url);
-
-        let response = self.http.get(&url).send().await?;
-        let text = response.text().await?;
-        Ok(serde_json::from_str(&text)?)
-    }
-
-    pub(crate) async fn post_raw<T, P>(
-        &self,
-        method: &str,
-        params: &P,
-        raw_path: bool,
-    ) -> Result<T, ApiError>
-    where
-        T: DeserializeOwned,
-        P: Serialize,
-    {
-        let url = if raw_path {
-            format!("{}/{}", self.base_url, method)
-        } else {
-            format!("{}/method/{}", self.base_url, method)
-        };
-
-        println!("[DBG] POST RAW url: {:?}", &url);
-
-        let mut form = serde_url_params::to_string(&params)
-            .map_err(|e| ApiError::SerializationUrlencoded(e))?;
-        
-        if !self.token.is_empty() {
-            if !form.is_empty() {
-                form.push('&');
-            }
-            form.push_str(&format!("access_token={}", self.token));
-        }
-
-        let response = self.http
-            .post(&url)
-            .header("Content-Type", "application/x-www-form-urlencoded")
-            .body(form)
-            .send()
-            .await?;
-        
-        let text = response.text().await?;
-        Ok(serde_json::from_str(&text)?)
-    }
-    
     async fn handle_response<T: DeserializeOwned>(
         &self,
         response: reqwest::Response,
     ) -> Result<T, ApiError> {
         let text = response.text().await?;
-        
-        println!("{:#?}", &text);
-
-        let full_response: OpenVkResponse<T> = serde_json::from_str(&text).map_err(|e| {
-            eprintln!("DEBUG: JSON Parse Error.\nRaw body: {}", text);
-            ApiError::Serialization(e)
-        })?;
-
+        println!("[DBG] Raw response: {}", &text);
+    
+        // Создадим OpenVkResponse<T> независимо от формата JSON
+        let full_response: OpenVkResponse<T> = match serde_json::from_str::<OpenVkResponse<T>>(&text) {
+            Ok(mut resp) => {
+                if resp.error.is_some() {
+                    resp.response = None;
+                } else if resp.response.is_none() {
+                    // Если response нет, пробуем весь JSON десериализовать в T
+                    if let Ok(raw_t) = serde_json::from_str::<T>(&text) {
+                        resp.response = Some(raw_t);
+                    }
+                }
+                resp
+            }
+            Err(_) => {
+                // Если не удалось распарсить в OpenVkResponse, кладём весь объект в response
+                let raw_t: T = serde_json::from_str(&text).map_err(|e| {
+                    eprintln!("DEBUG: JSON Parse Error.\nRaw body: {}", text);
+                    ApiError::Serialization(e)
+                })?;
+                OpenVkResponse {
+                    response: Some(raw_t),
+                    error: None,
+                }
+            }
+        };
+    
         if let Some(err) = full_response.error {
             return Err(ApiError::OpenVk {
                 code: err.error_code,
                 message: err.error_msg,
             });
         }
-
+    
         full_response.response.ok_or_else(|| {
             ApiError::Serialization(serde::de::Error::custom("Missing response field"))
         })

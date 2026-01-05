@@ -6,8 +6,8 @@ pub enum ApiError {
     #[error("JSON parsing failed: {0}")]
     Serialization(#[from] serde_json::Error),
     
-     #[error("SerializationUrlencoded error: {0}")]
-    SerializationUrlencoded(serde_url_params::Error),
+    #[error("SerializationUrlencoded error: {0}")]
+    SerializationUrlencoded(#[from] serde_url_params::Error),
 
     #[error("API returned an error: {code} - {message}")]
     OpenVk { code: i32, message: String },
