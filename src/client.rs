@@ -1,6 +1,6 @@
 use serde::{Serialize, de::DeserializeOwned};
 
-use crate::{error::ApiError, methods::RequestBuilder, models::OpenVkResponse};
+use crate::{error::ApiError, methods::RequestBuilder, models::{OpenVkErrorDetail, OpenVkResponse, OpenVkResult}};
 
 #[derive(Debug)]
 pub struct Client {
@@ -77,7 +77,12 @@ impl Client {
         println!("[DBG] GET url: {:?}", &url);
 
         let response = self.http.get(&url).send().await?;
-        self.handle_response(response).await
+        let result = self.handle_response(response).await;
+        match result {
+            OpenVkResult::Success(t) => Ok(t),
+            OpenVkResult::ApiError(err) => Err(ApiError::OpenVk { code: err.error_code, message: err.error_msg }),
+            OpenVkResult::InternalError(e) => Err(e),
+        }
     }
 
     pub(crate) async fn post<T, P>(
@@ -115,51 +120,44 @@ impl Client {
             .send()
             .await?;
             
-        self.handle_response(response).await
+        let result = self.handle_response(response).await;
+        match result {
+            OpenVkResult::Success(t) => Ok(t),
+            OpenVkResult::ApiError(err) => Err(ApiError::OpenVk { code: err.error_code, message: err.error_msg }),
+            OpenVkResult::InternalError(e) => Err(e),
+        }
     }
 
     async fn handle_response<T: DeserializeOwned>(
         &self,
         response: reqwest::Response,
-    ) -> Result<T, ApiError> {
-        let text = response.text().await?;
-        println!("[DBG] Raw response: {}", &text);
-    
-        // Создадим OpenVkResponse<T> независимо от формата JSON
-        let full_response: OpenVkResponse<T> = match serde_json::from_str::<OpenVkResponse<T>>(&text) {
-            Ok(mut resp) => {
-                if resp.error.is_some() {
-                    resp.response = None;
-                } else if resp.response.is_none() {
-                    // Если response нет, пробуем весь JSON десериализовать в T
-                    if let Ok(raw_t) = serde_json::from_str::<T>(&text) {
-                        resp.response = Some(raw_t);
-                    }
-                }
-                resp
-            }
-            Err(_) => {
-                // Если не удалось распарсить в OpenVkResponse, кладём весь объект в response
-                let raw_t: T = serde_json::from_str(&text).map_err(|e| {
-                    eprintln!("DEBUG: JSON Parse Error.\nRaw body: {}", text);
-                    ApiError::Serialization(e)
-                })?;
-                OpenVkResponse {
-                    response: Some(raw_t),
-                    error: None,
-                }
-            }
+    ) -> OpenVkResult<T> {
+        let text = match response.text().await {
+            Ok(t) => t,
+            Err(e) => return OpenVkResult::InternalError(ApiError::Request(e)),
         };
-    
-        if let Some(err) = full_response.error {
-            return Err(ApiError::OpenVk {
-                code: err.error_code,
-                message: err.error_msg,
-            });
+        
+        // Парсим JSON в Value, чтобы проверить error_code на верхнем уровне
+        let value: serde_json::Value = match serde_json::from_str(&text) {
+            Ok(v) => v,
+            Err(e) => return OpenVkResult::InternalError(ApiError::Serialization(e)),
+        };
+        
+        if value.get("error_code").is_some() {
+            let err: OpenVkErrorDetail = match serde_json::from_value(value) {
+                Ok(e) => e,
+                Err(e) => return OpenVkResult::InternalError(ApiError::Serialization(e)),
+            };
+            return OpenVkResult::ApiError(err);
         }
-    
-        full_response.response.ok_or_else(|| {
-            ApiError::Serialization(serde::de::Error::custom("Missing response field"))
-        })
+        
+        // Пытаемся десериализовать в T
+        let parsed: T = match serde_json::from_value(value) {
+            Ok(p) => p,
+            Err(e) => return OpenVkResult::InternalError(ApiError::Serialization(e)),
+        };
+        
+        OpenVkResult::Success(parsed)
     }
+
 }
