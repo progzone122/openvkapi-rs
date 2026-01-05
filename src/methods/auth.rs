@@ -28,7 +28,6 @@ impl<'a> AuthMethods<'a> {
                 password: password.into()
             }
         )
-        // .get_raw()
         .raw_path()
     }
 }

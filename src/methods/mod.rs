@@ -25,8 +25,6 @@ impl Client {
 pub enum HttpMethod {
     Get,
     Post,
-    // GetRaw,
-    // PostRaw
 }
 
 #[async_trait::async_trait]
@@ -62,20 +60,10 @@ impl<'a, P, R> ApiRequest<'a, P, R> {
         self
     }
     
-    // pub fn post_raw(mut self) -> Self {
-    //     self.http_method = HttpMethod::PostRaw;
-    //     self
-    // }
-    
     pub fn get(mut self) -> Self {
         self.http_method = HttpMethod::Get;
         self
     }
-    
-    // pub fn get_raw(mut self) -> Self {
-    //     self.http_method = HttpMethod::GetRaw;
-    //     self
-    // }
     
     pub fn raw_path(mut self) -> Self {
         self.raw_path = true;
@@ -95,8 +83,6 @@ where
         match self.http_method {
             HttpMethod::Get => self.client.get(self.method, &self.params, self.raw_path).await,
             HttpMethod::Post => self.client.post(self.method, &self.params, self.raw_path).await,
-            // HttpMethod::GetRaw => self.client.get_raw(self.method, &self.params, self.raw_path).await,
-            // HttpMethod::PostRaw => self.client.post_raw(self.method, &self.params, self.raw_path).await,
         }
     }
 }
