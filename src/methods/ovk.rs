@@ -1,10 +1,9 @@
-use async_trait::async_trait;
 use derive_builder::Builder;
 use serde::Serialize;
 
-use crate::methods::{ApiRequest, RequestBuilder};
-use crate::models::ovk::{AboutInstanceResponse, TestResponse};
-use crate::{client::Client, error::ApiError};
+use crate::methods::ApiRequest;
+use crate::models::ovk::TestResponse;
+use crate::client::Client;
 
 pub struct OvkMethods<'a> {
     client: &'a Client,
@@ -91,16 +90,6 @@ impl<'a> ChickenWingsRequest<'a> {
     }
 }
 
-#[async_trait]
-impl<'a> RequestBuilder for ChickenWingsRequest<'a> {
-    type Response = String;
-
-    async fn send(self) -> Result<Self::Response, ApiError> {
-        let params = self.builder.build().map_err(|e| ApiError::Builder(e.to_string()))?;
-        self.client.get("ovk.chickenWings", &params).await
-    }
-}
-
 // about_instance
 #[derive(Debug, Default, Builder, Serialize)]
 #[builder(
@@ -153,15 +142,5 @@ impl<'a> AboutInstanceRequest<'a> {
     pub fn group_fields(mut self, v: impl Into<Vec<AboutInstanceFields>>) -> Self {
         self.builder.group_fields(v);
         self
-    }
-}
-
-#[async_trait]
-impl<'a> RequestBuilder for AboutInstanceRequest<'a> {
-    type Response = AboutInstanceResponse;
-
-    async fn send(self) -> Result<Self::Response, ApiError> {
-        let params = self.builder.build().map_err(|e| ApiError::Builder(e.to_string()))?;
-        self.client.get("ovk.aboutInstance", &params).await
     }
 }

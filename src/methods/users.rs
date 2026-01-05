@@ -1,8 +1,7 @@
-use async_trait::async_trait;
 use derive_builder::Builder;
 use serde::Serialize;
 
-use crate::{Client, error::ApiError, methods::RequestBuilder, models::user::User};
+use crate::Client;
 
 pub struct UsersMethods<'a> {
     client: &'a Client,
@@ -57,15 +56,5 @@ impl<'a> GetRequest<'a> {
                 ..Default::default() 
             }
         }
-    }
-}
-
-#[async_trait]
-impl<'a> RequestBuilder for GetRequest<'a> {
-    type Response = Vec<User>;
-
-    async fn send(self) -> Result<Self::Response, ApiError> {
-        let params = self.builder.build().map_err(|e| ApiError::Builder(e.to_string()))?;
-        self.client.get("users.get", &params).await
     }
 }
