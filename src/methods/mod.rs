@@ -1,13 +1,14 @@
 pub mod auth;
 pub mod ovk;
 pub mod users;
+pub mod newsfeed;
 
 use std::marker::PhantomData;
 
 use async_trait::async_trait;
 use serde::Serialize;
 
-use crate::{client::Client, error::ApiError, methods::{auth::AuthMethods, ovk::OvkMethods, users::UsersMethods}};
+use crate::{client::Client, error::ApiError, methods::{auth::AuthMethods, newsfeed::NewsFeedMethods, ovk::OvkMethods, users::UsersMethods}};
 
 impl Client {
     pub fn auth(&self) -> AuthMethods<'_> {
@@ -18,6 +19,9 @@ impl Client {
     }
     pub fn users(&self) -> UsersMethods<'_> {
         UsersMethods::new(self)
+    }
+    pub fn newsfeed(&self) -> NewsFeedMethods<'_> {
+        NewsFeedMethods::new(self)
     }
 }
 
