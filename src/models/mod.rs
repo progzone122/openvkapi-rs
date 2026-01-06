@@ -2,6 +2,7 @@ pub mod auth;
 pub mod groups;
 pub mod ovk;
 pub mod user;
+pub mod newsfeed;
 
 use serde::Deserialize;
 

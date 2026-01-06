@@ -43,7 +43,7 @@ pub struct GetParams {
 
 pub struct GetRequest<'a> {
     client: &'a Client,
-    pub builder: GetParamsBuilder
+    builder: GetParamsBuilder
 }
 
 impl<'a> GetRequest<'a> {

@@ -118,7 +118,7 @@ pub enum AboutInstanceFields {
 
 pub struct AboutInstanceRequest<'a> {
     client: &'a Client,
-    pub builder: AboutInstanceParamsBuilder,
+    builder: AboutInstanceParamsBuilder,
 }
 
 impl<'a> AboutInstanceRequest<'a> {
