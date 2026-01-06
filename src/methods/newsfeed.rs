@@ -1,5 +1,5 @@
-use derive_builder::Builder;
 use serde::Serialize;
+use crate::methods::RequestBuilder;
 
 use crate::client::Client;
 
@@ -11,23 +11,18 @@ impl<'a> NewsFeedMethods<'a> {
     pub fn new(client: &'a Client) -> Self {
         Self { client }
     }
+
     pub fn get(&'a self) -> NewsFeedGetRequest<'a> {
         NewsFeedGetRequest::new(self.client)
     }
 }
 
 // get
+#[derive(Debug, Serialize)]
 pub struct NewsFeedGetRequest<'a> {
+    #[serde(skip)]
     client: &'a Client,
-    builder: NewsFeedGetParamsBuilder,
-}
 
-#[derive(Debug, Default, Builder, Serialize)]
-#[builder(
-    setter(into, strip_option),
-    default
-)]
-pub struct NewsFeedGetParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     fields: Option<Vec<String>>,
     
@@ -45,44 +40,56 @@ pub struct NewsFeedGetParams {
     
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(rename = "forGodSakePleaseDoNotReportAboutMyOnlineActivity")]
-    for_god_sake_please_do_not_report_about_my_online_activity: Option<bool>
+    hide_activity_flag: Option<bool>,
 }
 
 impl<'a> NewsFeedGetRequest<'a> {
     pub fn new(client: &'a Client) -> Self {
         Self {
             client,
-            builder: NewsFeedGetParamsBuilder::default(),
+            fields: None,
+            start_from: None,
+            offset: None,
+            count: None,
+            extended: None,
+            hide_activity_flag: None,
         }
     }
-    
+
     pub fn fields(mut self, v: impl Into<Vec<String>>) -> Self {
-        self.builder.fields(v);
+        self.fields = Some(v.into());
         self
     }
-    
+
     pub fn start_from(mut self, v: usize) -> Self {
-        self.builder.start_from(v);
+        self.start_from = Some(v);
         self
     }
-    
+
     pub fn offset(mut self, v: usize) -> Self {
-        self.builder.offset(v);
+        self.offset = Some(v);
         self
     }
-    
+
     pub fn count(mut self, v: usize) -> Self {
-        self.builder.count(v);
+        self.count = Some(v);
         self
     }
-    
+
     pub fn extended(mut self, v: usize) -> Self {
-        self.builder.extended(v);
+        self.extended = Some(v);
         self
     }
-    
+
     pub fn hide_activity(mut self) -> Self {
-        self.builder.for_god_sake_please_do_not_report_about_my_online_activity(true);
+        self.hide_activity_flag = Some(true);
         self
+    }
+
+    pub async fn send(self) -> Result<serde_json::Value, crate::error::ApiError> {
+        crate::methods::ApiRequest::new(self.client, "newsfeed.get", self)
+            .get()
+            .send()
+            .await
     }
 }

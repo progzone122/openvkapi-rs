@@ -1,5 +1,8 @@
 #[derive(Debug, thiserror::Error)]
 pub enum ApiError {
+    #[error("Builder error: {0}")]
+    BuilderError(Box<dyn std::error::Error + Send + Sync>),
+    
     #[error("HTTP request failed: {0}")]
     Request(#[from] reqwest::Error),
 

@@ -1,7 +1,7 @@
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize)]
-pub struct NewsFeedResponse {
+pub struct NewsFeedGetResponse {
     pub items: Vec<Post>,
     pub next_from: usize
 }

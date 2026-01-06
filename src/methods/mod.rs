@@ -8,7 +8,7 @@ use std::marker::PhantomData;
 use async_trait::async_trait;
 use serde::Serialize;
 
-use crate::{client::Client, error::ApiError, methods::{auth::AuthMethods, newsfeed::NewsFeedMethods, ovk::OvkMethods, users::UsersMethods}};
+use crate::{Client, error::ApiError, methods::{auth::AuthMethods, newsfeed::NewsFeedMethods, ovk::OvkMethods, users::UsersMethods}};
 
 impl Client {
     pub fn auth(&self) -> AuthMethods<'_> {
