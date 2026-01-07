@@ -1,4 +1,3 @@
-use derive_builder::Builder;
 use serde::Serialize;
 
 use crate::{Client, error::ApiError, methods::{ApiRequest, RequestBuilder}, models::user::User, utils};
