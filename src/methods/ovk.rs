@@ -1,4 +1,3 @@
-use derive_builder::Builder;
 use serde::Serialize;
 use strum_macros::AsRefStr;
 
@@ -20,26 +19,22 @@ impl<'a> OvkMethods<'a> {
     /// Returns the information about access token.
     ///
     /// https://docs.ovk.to/openvk_engine/api/methods/ovk/test
-    pub fn test(&'a self) -> ApiRequest<'a, TestParams, TestResponse> {
+    pub fn test(&'a self) -> ApiRequest<'a, (), TestResponse> {
         ApiRequest::new(
             self.client,
             "ovk.test", 
-            TestParamsBuilder::default()
-                .build()
-                .unwrap()
+            ()
         )
     }
 
     /// Returns the OpenVK version installed on an instance.
     ///
     /// https://docs.ovk.to/openvk_engine/api/methods/ovk/version
-    pub fn version(&'a self) -> ApiRequest<'a, VersionParams, String> {
+    pub fn version(&'a self) -> ApiRequest<'a, (), String> {
         ApiRequest::new(
             self.client,
             "ovk.version",
-            VersionParamsBuilder::default()
-                .build()
-                .unwrap()
+            ()
         )
     }
 
@@ -61,16 +56,6 @@ impl<'a> OvkMethods<'a> {
         AboutInstanceRequest::new(self.client)
     }
 }
-
-// test
-#[derive(Default, Builder, Serialize)]
-#[builder(setter(into))]
-pub struct TestParams {}
-
-// version
-#[derive(Default, Builder, Serialize)]
-#[builder(setter(into))]
-pub struct VersionParams {}
 
 // about_instance
 #[derive(Debug, Serialize)]
@@ -111,9 +96,7 @@ impl<'a> AboutInstanceRequest<'a> {
     where
         I: IntoIterator<Item = AboutInstanceFields>,
     {
-        self.fields = Some(utils::csv(
-            v.into_iter().map(|f| f.as_ref().to_owned()),
-        ));
+        self.fields = Some(utils::csv(v));
         self
     }
 
@@ -121,9 +104,7 @@ impl<'a> AboutInstanceRequest<'a> {
     where
         I: IntoIterator<Item = AboutInstanceFields>,
     {
-        self.admin_fields = Some(utils::csv(
-            v.into_iter().map(|f| f.as_ref().to_owned()),
-        ));
+        self.admin_fields = Some(utils::csv(v));
         self
     }
 
@@ -131,9 +112,7 @@ impl<'a> AboutInstanceRequest<'a> {
     where
         I: IntoIterator<Item = AboutInstanceFields>,
     {
-        self.group_fields = Some(utils::csv(
-            v.into_iter().map(|f| f.as_ref().to_owned()),
-        ));
+        self.group_fields = Some(utils::csv(v));
         self
     }
     
