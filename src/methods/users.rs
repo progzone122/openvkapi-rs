@@ -1,7 +1,7 @@
 use derive_builder::Builder;
 use serde::Serialize;
 
-use crate::Client;
+use crate::{Client, error::ApiError, methods::{ApiRequest, RequestBuilder}, models::user::User, utils};
 
 pub struct UsersMethods<'a> {
     client: &'a Client,
@@ -13,37 +13,27 @@ impl<'a> UsersMethods<'a> {
     }
     pub fn get(&'a self, user_ids: Vec<usize>) -> GetRequest<'a>
     {   
-        let user_ids_str = user_ids
-            .into_iter()
-            .map(|id| id.to_string())
-            .collect::<Vec<_>>()
-            .join(",");
+        let user_ids_str: Vec<String> = user_ids.into_iter().map(|n| n.to_string()).collect();
         
-        GetRequest::new(self.client, user_ids_str)
+        GetRequest::new(self.client, utils::csv(user_ids_str))
     }
 }
 
-#[derive(Debug, Builder, Serialize)]
-#[builder(setter(into))]
-pub struct GetParams {
+#[derive(Debug, Serialize)]
+pub struct GetRequest<'a> {
+    #[serde(skip)]
+    client: &'a Client,
+
     user_ids: String,
     
-    #[builder(default)]
     #[serde(skip_serializing_if = "Option::is_none")]
     fields: Option<String>,
     
-    #[builder(default)]
     #[serde(skip_serializing_if = "Option::is_none")]
     offset: Option<String>,
     
-    #[builder(default)]
     #[serde(skip_serializing_if = "Option::is_none")]
     count: Option<String>,
-}
-
-pub struct GetRequest<'a> {
-    client: &'a Client,
-    builder: GetParamsBuilder
 }
 
 impl<'a> GetRequest<'a> {
@@ -51,10 +41,16 @@ impl<'a> GetRequest<'a> {
     {
         Self {
             client,
-            builder: GetParamsBuilder { 
-                user_ids: Some(user_ids),
-                ..Default::default() 
-            }
+            user_ids,
+            fields: None,
+            offset: None,
+            count: None,
         }
+    }
+    pub async fn send(self) -> Result<Vec<User>, ApiError> {
+        ApiRequest::new(self.client, "users.get", self)
+            .get()
+            .send()
+            .await
     }
 }
