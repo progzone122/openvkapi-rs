@@ -1,6 +1,6 @@
 use serde::{Serialize, de::DeserializeOwned};
 
-use crate::{error::ApiError, methods::RequestBuilder, models::{OpenVkErrorDetail, OpenVkResponse, OpenVkResult}};
+use crate::{error::ApiError, methods::RequestBuilder, models::{OpenVkErrorDetail, OpenVkResponse, OpenVkResult, ovk::AboutInstanceResponse}};
 
 #[derive(Debug)]
 pub struct Client {
@@ -136,28 +136,26 @@ impl Client {
             Ok(t) => t,
             Err(e) => return OpenVkResult::InternalError(ApiError::Request(e)),
         };
-        
-        // Парсим JSON в Value, чтобы проверить error_code на верхнем уровне
-        let value: serde_json::Value = match serde_json::from_str(&text) {
-            Ok(v) => v,
-            Err(e) => return OpenVkResult::InternalError(ApiError::Serialization(e)),
-        };
-        
-        if value.get("error_code").is_some() {
-            let err: OpenVkErrorDetail = match serde_json::from_value(value) {
-                Ok(e) => e,
-                Err(e) => return OpenVkResult::InternalError(ApiError::Serialization(e)),
-            };
-            return OpenVkResult::ApiError(err);
+    
+        // Попытка десериализации в стандартный wrapper
+        match serde_json::from_str::<OpenVkResponse<T>>(&text) {
+            Ok(wrapper) => {
+                if let Some(err) = wrapper.error {
+                    return OpenVkResult::ApiError(err);
+                }
+                if let Some(data) = wrapper.response {
+                    return OpenVkResult::Success(data);
+                } else {
+                    return OpenVkResult::InternalError(ApiError::Unknown);
+                }
+            }
+            Err(_) => {
+                // Если wrapper не прошёл, пробуем напрямую в T
+                match serde_json::from_str::<T>(&text) {
+                    Ok(data) => OpenVkResult::Success(data),
+                    Err(e) => OpenVkResult::InternalError(ApiError::Serialization(e)),
+                }
+            }
         }
-        
-        // Пытаемся десериализовать в T
-        let parsed: T = match serde_json::from_value(value) {
-            Ok(p) => p,
-            Err(e) => return OpenVkResult::InternalError(ApiError::Serialization(e)),
-        };
-        
-        OpenVkResult::Success(parsed)
     }
-
 }

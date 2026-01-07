@@ -1,9 +1,12 @@
 use derive_builder::Builder;
 use serde::Serialize;
+use strum_macros::AsRefStr;
 
-use crate::methods::ApiRequest;
-use crate::models::ovk::TestResponse;
+use crate::error::ApiError;
+use crate::methods::{ApiRequest, RequestBuilder};
+use crate::models::ovk::{AboutInstanceResponse, TestResponse};
 use crate::client::Client;
+use crate::utils;
 
 pub struct OvkMethods<'a> {
     client: &'a Client,
@@ -43,13 +46,11 @@ impl<'a> OvkMethods<'a> {
     /// Returns: "крылышки".
     ///
     /// https://docs.ovk.to/openvk_engine/api/methods/ovk/chickenWings
-    pub fn chicken_wings(&'a self) -> ApiRequest<'a, ChickenWingsParams, String> {
+    pub fn chicken_wings(&'a self) -> ApiRequest<'a, (), String> {
         ApiRequest::new(
             self.client,
             "ovk.chicken_wings",
-            ChickenWingsParamsBuilder::default()
-                .build()
-                .unwrap()
+            ()
         )
     }
 
@@ -71,44 +72,24 @@ pub struct TestParams {}
 #[builder(setter(into))]
 pub struct VersionParams {}
 
-// chicken_wings
-#[derive(Default, Builder, Serialize)]
-#[builder(setter(into))]
-pub struct ChickenWingsParams {}
-
-pub struct ChickenWingsRequest<'a> {
-    client: &'a Client,
-    builder: ChickenWingsParamsBuilder
-}
-
-impl<'a> ChickenWingsRequest<'a> {
-    pub fn new(client: &'a Client) -> Self {
-        Self {
-            client,
-            builder: ChickenWingsParamsBuilder::default(),
-        }
-    }
-}
-
 // about_instance
-#[derive(Debug, Default, Builder, Serialize)]
-#[builder(
-    setter(into, strip_option),
-    default
-)]
-pub struct AboutInstanceParams {
+#[derive(Debug, Serialize)]
+pub struct AboutInstanceRequest<'a> {
+    #[serde(skip)]
+    client: &'a Client,
+    
     #[serde(skip_serializing_if = "Option::is_none")]
-    fields: Option<Vec<AboutInstanceFields>>,
+    fields: Option<String>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
-    admin_fields: Option<Vec<AboutInstanceFields>>,
+    admin_fields: Option<String>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
-    group_fields: Option<Vec<AboutInstanceFields>>,
+    group_fields: Option<String>,
 }
 
-#[derive(Debug, Serialize, Clone, Copy)]
-#[serde(rename_all = "snake_case")]
+#[derive(Debug, Clone, Copy, AsRefStr, Serialize)]
+#[strum(serialize_all = "snake_case")]
 pub enum AboutInstanceFields {
     Statistics,
     Administrators,
@@ -116,31 +97,50 @@ pub enum AboutInstanceFields {
     Links
 }
 
-pub struct AboutInstanceRequest<'a> {
-    client: &'a Client,
-    builder: AboutInstanceParamsBuilder,
-}
-
 impl<'a> AboutInstanceRequest<'a> {
     pub fn new(client: &'a Client) -> Self {
         Self {
             client,
-            builder: AboutInstanceParamsBuilder::default(),
+            fields: None,
+            admin_fields: None,
+            group_fields: None,
         }
     }
 
-    pub fn fields(mut self, v: impl Into<Vec<AboutInstanceFields>>) -> Self {
-        self.builder.fields(v);
+    pub fn fields<I>(mut self, v: I) -> Self
+    where
+        I: IntoIterator<Item = AboutInstanceFields>,
+    {
+        self.fields = Some(utils::csv(
+            v.into_iter().map(|f| f.as_ref().to_owned()),
+        ));
         self
     }
 
-    pub fn admin_fields(mut self, v: impl Into<Vec<AboutInstanceFields>>) -> Self {
-        self.builder.admin_fields(v);
+    pub fn admin_fields<I>(mut self, v: I) -> Self
+    where
+        I: IntoIterator<Item = AboutInstanceFields>,
+    {
+        self.admin_fields = Some(utils::csv(
+            v.into_iter().map(|f| f.as_ref().to_owned()),
+        ));
         self
     }
 
-    pub fn group_fields(mut self, v: impl Into<Vec<AboutInstanceFields>>) -> Self {
-        self.builder.group_fields(v);
+    pub fn group_fields<I>(mut self, v: I) -> Self
+    where
+        I: IntoIterator<Item = AboutInstanceFields>,
+    {
+        self.group_fields = Some(utils::csv(
+            v.into_iter().map(|f| f.as_ref().to_owned()),
+        ));
         self
+    }
+    
+    pub async fn send(self) -> Result<AboutInstanceResponse, ApiError> {
+        ApiRequest::new(self.client, "ovk.aboutInstance", self)
+            .get()
+            .send()
+            .await
     }
 }
