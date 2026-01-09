@@ -31,7 +31,7 @@ impl<'a> AuthMethods<'a> {
         )
         .raw_path()
     }
-    pub fn password_auth_2fa(&'a self, username: impl Into<String>, password: impl Into<String>, code: impl Into<String>) -> ApiRequest<'a, PasswordAuthParams, AuthResponse> {
+    pub fn password_auth_with_2fa(&'a self, username: impl Into<String>, password: impl Into<String>, code: impl Into<String>) -> ApiRequest<'a, PasswordAuthParams, AuthResponse> {
         ApiRequest::new(
             self.client, 
             "token",
