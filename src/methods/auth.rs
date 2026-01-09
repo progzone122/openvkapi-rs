@@ -25,7 +25,21 @@ impl<'a> AuthMethods<'a> {
             PasswordAuthParams {
                 grant_type: String::from("password"),
                 username: username.into(),
-                password: password.into()
+                password: password.into(),
+                code: None
+            }
+        )
+        .raw_path()
+    }
+    pub fn password_auth_2fa(&'a self, username: impl Into<String>, password: impl Into<String>, code: impl Into<String>) -> ApiRequest<'a, PasswordAuthParams, AuthResponse> {
+        ApiRequest::new(
+            self.client, 
+            "token",
+            PasswordAuthParams {
+                grant_type: String::from("password"),
+                username: username.into(),
+                password: password.into(),
+                code: Some(code.into())
             }
         )
         .raw_path()
@@ -36,5 +50,6 @@ impl<'a> AuthMethods<'a> {
 pub struct PasswordAuthParams {
     grant_type: String,
     username: String,
-    password: String
+    password: String,
+    code: Option<String>
 }
