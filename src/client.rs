@@ -29,6 +29,10 @@ impl Client {
         self.token = token.into()
     }
     
+    pub fn get_token(&self) -> &str {
+        self.token.as_str()
+    }
+    
     pub async fn validate_token(&self) -> Result<bool, ApiError> {
         let resp = self.ovk().test().send().await?;
         Ok(resp.authorized)
@@ -137,25 +141,31 @@ impl Client {
             Err(e) => return OpenVkResult::InternalError(ApiError::Request(e)),
         };
     
-        // Попытка десериализации в стандартный wrapper
-        match serde_json::from_str::<OpenVkResponse<T>>(&text) {
-            Ok(wrapper) => {
-                if let Some(err) = wrapper.error {
-                    return OpenVkResult::ApiError(err);
-                }
-                if let Some(data) = wrapper.response {
-                    return OpenVkResult::Success(data);
-                } else {
-                    return OpenVkResult::InternalError(ApiError::Unknown);
-                }
+        let value: serde_json::Value = match serde_json::from_str(&text) {
+            Ok(v) => v,
+            Err(e) => return OpenVkResult::InternalError(ApiError::Serialization(e)),
+        };
+    
+        // Если есть error - это OpenVK API error
+        if let Some(err) = value.get("error") {
+            match serde_json::from_value::<OpenVkErrorDetail>(err.clone()) {
+                Ok(err) => return OpenVkResult::ApiError(err),
+                Err(e) => return OpenVkResult::InternalError(ApiError::Serialization(e)),
             }
-            Err(_) => {
-                // Если wrapper не прошёл, пробуем напрямую в T
-                match serde_json::from_str::<T>(&text) {
-                    Ok(data) => OpenVkResult::Success(data),
-                    Err(e) => OpenVkResult::InternalError(ApiError::Serialization(e)),
-                }
+        }
+    
+        // Стандартный ответ { response: ... }
+        if let Some(resp) = value.get("response") {
+            match serde_json::from_value::<T>(resp.clone()) {
+                Ok(data) => return OpenVkResult::Success(data),
+                Err(e) => return OpenVkResult::InternalError(ApiError::Serialization(e)),
             }
+        }
+    
+        // Плоский ответ (/token и подобные)
+        match serde_json::from_value::<T>(value) {
+            Ok(data) => OpenVkResult::Success(data),
+            Err(e) => OpenVkResult::InternalError(ApiError::Serialization(e)),
         }
     }
 }
