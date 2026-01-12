@@ -68,6 +68,21 @@ impl<'a> GetRequest<'a> {
             count: None,
         }
     }
+    pub fn fields(mut self, fields: Vec<String>) -> Self {
+        self.fields = Some(utils::csv(fields));
+        self
+    }
+    
+    pub fn offset(mut self, offset: usize) -> Self {
+        self.offset = Some(offset.to_string());
+        self
+    }
+    
+    pub fn count(mut self, count: usize) -> Self {
+        self.count = Some(count.to_string());
+        self
+    }
+    
     pub async fn send(self) -> Result<Vec<User>, ApiError> {
         ApiRequest::new(self.client, "users.get", self)
             .get()
@@ -104,6 +119,22 @@ impl<'a> GetFollowersRequest<'a> {
             count: None,
         }
     }
+    
+    pub fn fields(mut self, fields: Vec<String>) -> Self {
+        self.fields = Some(utils::csv(fields));
+        self
+    }
+    
+    pub fn offset(mut self, offset: usize) -> Self {
+        self.offset = Some(offset.to_string());
+        self
+    }
+    
+    pub fn count(mut self, count: usize) -> Self {
+        self.count = Some(count.to_string());
+        self
+    }
+    
     pub async fn send(self) -> Result<Vec<User>, ApiError> {
         ApiRequest::new(self.client, "users.getFollowers", self)
             .get()
