@@ -210,7 +210,7 @@
 | ------ | ------------ |
 | users.get | ✅ |
 | users.getFollowers | ✅ |
-| users.search | ❌ |
+| users.search | ✅ |
 
 ### Utils
 | Method | Implemented? |
