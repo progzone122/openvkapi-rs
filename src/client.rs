@@ -1,6 +1,6 @@
 use serde::{Serialize, de::DeserializeOwned};
 
-use crate::{error::ApiError, methods::RequestBuilder, models::{OpenVkErrorDetail, OpenVkResponse, OpenVkResult, ovk::AboutInstanceResponse}};
+use crate::{error::ApiError, methods::RequestBuilder, models::{OpenVkErrorDetail, OpenVkResult}};
 
 #[derive(Debug)]
 pub struct Client {
@@ -140,6 +140,8 @@ impl Client {
             Ok(t) => t,
             Err(e) => return OpenVkResult::InternalError(ApiError::Request(e)),
         };
+        
+        println!("[DBG] RAW RESPONSE: {}", text);
     
         let value: serde_json::Value = match serde_json::from_str(&text) {
             Ok(v) => v,

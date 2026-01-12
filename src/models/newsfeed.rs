@@ -11,7 +11,7 @@ pub struct Post {
     pub id: usize,
     pub from_id: isize,
     pub owner_id: isize,
-    pub date: u16,
+    pub date: u32,
     pub post_type: String,
     pub text: String,
     pub copy_history: Vec<PostCopyHistory>,
@@ -22,11 +22,11 @@ pub struct Post {
     pub is_archived: bool,
     pub is_pinned: bool,
     pub is_explicit: bool,
-    pub post_source: Vec<PostSource>,
-    pub attachments: Vec<PostAttachments>,
-    pub comments: Vec<PostComments>,
-    pub likes: Vec<PostLikes>,
-    pub reposts: Vec<PostReposts>
+    pub post_source: PostSource,
+    pub attachments: Vec<PostAttachment>,
+    pub comments: PostComments,
+    pub likes: PostLikes,
+    pub reposts: PostReposts
 }
 
 #[derive(Debug, Deserialize)]
@@ -34,11 +34,11 @@ pub struct PostCopyHistory {
     pub id: usize,
     pub from_id: isize,
     pub owner_id: isize,
-    pub date: u16,
+    pub date: u32,
     pub post_type: String,
     pub text: String,
-    pub attachments: Vec<PostAttachments>,
-    pub post_source: Vec<PostSource>
+    pub attachments: Vec<PostAttachment>,
+    pub post_source: PostSource
 }
 
 #[derive(Debug, Deserialize)]
@@ -48,25 +48,25 @@ pub struct PostSource {
 }
 
 #[derive(Debug, Deserialize)]
-pub struct PostAttachments {
+pub struct PostAttachment {
     #[serde(rename = "type")]
     pub type_: String,
     
     #[serde(flatten)]
-    pub photo: Option<Vec<PostAttachmentsPhoto>>
+    pub photo: Option<PostAttachmentPhoto>
 }
 
 #[derive(Debug, Deserialize)]
-pub struct PostAttachmentsPhoto {
+pub struct PostAttachmentPhoto {
     pub album_id: usize,
-    pub date: u16,
-    pub from_id: usize,
-    pub owner_id: usize,
-    pub sizes: Vec<PostAttachmentsPhotoSize>
+    pub date: u32,
+    pub from_id: isize,
+    pub owner_id: isize,
+    pub sizes: Vec<PostAttachmentPhotoSize>
 }
 
 #[derive(Debug, Deserialize)]
-pub struct PostAttachmentsPhotoSize {
+pub struct PostAttachmentPhotoSize {
     pub url: String,
     pub width: Option<u8>,
     pub height: Option<u8>,

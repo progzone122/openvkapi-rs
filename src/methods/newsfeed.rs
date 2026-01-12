@@ -1,7 +1,9 @@
 use serde::Serialize;
-use crate::methods::RequestBuilder;
+use crate::error::ApiError;
+use crate::methods::{ApiRequest, RequestBuilder};
 
 use crate::client::Client;
+use crate::models::newsfeed::NewsFeedGetResponse;
 
 pub struct NewsFeedMethods<'a> {
     client: &'a Client
@@ -86,8 +88,8 @@ impl<'a> NewsFeedGetRequest<'a> {
         self
     }
 
-    pub async fn send(self) -> Result<serde_json::Value, crate::error::ApiError> {
-        crate::methods::ApiRequest::new(self.client, "newsfeed.get", self)
+    pub async fn send(self) -> Result<NewsFeedGetResponse, ApiError> {
+        ApiRequest::new(self.client, "newsfeed.get", self)
             .get()
             .send()
             .await
