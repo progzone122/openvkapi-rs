@@ -30,6 +30,14 @@ impl<'a> UsersMethods<'a> {
     {           
         GetFollowersRequest::new(self.client, user_id.to_string())
     }
+    
+    ///
+    /// Searches the users by name, surname or bio, and returns the list.
+    /// https://docs.ovk.to/openvk_engine/api/methods/users/search/
+    /// 
+    pub fn search(&'a self, q: impl Into<String>) -> SearchRequest<'a> {
+        SearchRequest::new(self.client, q.into())
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -98,6 +106,82 @@ impl<'a> GetFollowersRequest<'a> {
     }
     pub async fn send(self) -> Result<Vec<User>, ApiError> {
         ApiRequest::new(self.client, "users.getFollowers", self)
+            .get()
+            .send()
+            .await
+    }
+}
+
+#[derive(Debug, Serialize)]
+pub struct SearchRequest<'a> {
+    #[serde(skip)]
+    client: &'a Client,
+
+    q: String,
+    
+    #[serde(skip_serializing_if = "Option::is_none")]
+    fields: Option<String>,
+    
+    #[serde(skip_serializing_if = "Option::is_none")]
+    offset: Option<String>,
+    
+    #[serde(skip_serializing_if = "Option::is_none")]
+    count: Option<String>,
+    
+    #[serde(skip_serializing_if = "Option::is_none")]
+    city: Option<String>,
+    
+    #[serde(skip_serializing_if = "Option::is_none")]
+    hometown: Option<String>,
+    
+    #[serde(skip_serializing_if = "Option::is_none")]
+    sex: Option<String>,
+    
+    #[serde(skip_serializing_if = "Option::is_none")]
+    status: Option<String>,
+    
+    #[serde(skip_serializing_if = "Option::is_none")]
+    online: Option<String>,
+    
+    #[serde(skip_serializing_if = "Option::is_none")]
+    sort: Option<String>,
+    
+    #[serde(skip_serializing_if = "Option::is_none")]
+    polit_views: Option<String>,
+    
+    #[serde(skip_serializing_if = "Option::is_none")]
+    fav_music: Option<String>,
+    
+    #[serde(skip_serializing_if = "Option::is_none")]
+    fav_shows: Option<String>,
+    
+    #[serde(skip_serializing_if = "Option::is_none")]
+    fav_books: Option<String>
+}
+
+impl<'a> SearchRequest<'a> {
+    pub fn new(client: &'a Client, q: String) -> Self
+    {
+        Self {
+            client,
+            q,
+            fields: None,
+            offset: None,
+            count: None,
+            city: None,
+            hometown: None,
+            sex: None,
+            status: None,
+            online: None,
+            sort: None,
+            polit_views: None,
+            fav_music: None,
+            fav_shows: None,
+            fav_books: None,
+        }
+    }
+    pub async fn send(self) -> Result<Vec<User>, ApiError> {
+        ApiRequest::new(self.client, "users.search", self)
             .get()
             .send()
             .await
