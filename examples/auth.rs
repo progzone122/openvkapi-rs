@@ -1,9 +1,12 @@
 use openvkapi::Client;
 use openvkapi::methods::RequestBuilder;
 
+mod config;
+use config::URL;
+
 #[tokio::main]
 async fn main() {
-    let client = Client::new("http://localhost:8080");
+    let client = Client::new(URL);
 
     let user = client
         .auth()
