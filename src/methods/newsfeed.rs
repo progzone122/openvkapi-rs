@@ -219,8 +219,8 @@ impl<'a> NewsFeedGetGlobalRequest<'a> {
     }
 
     /// Enables extended response.
-    pub fn extended(mut self, v: usize) -> Self {
-        self.extended = Some(v);
+    pub fn extended(mut self) -> Self {
+        self.extended = Some(1);
         self
     }
 
