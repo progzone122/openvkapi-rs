@@ -233,7 +233,7 @@
 | wall.deleteComment | ❌ |
 | wall.edit | ❌ |
 | wall.editComment | ❌ |
-| wall.get | ❌ |
+| wall.get | ✅ |
 | wall.getById | ❌ |
 | wall.getComment | ❌ |
 | wall.getComments | ❌ |
