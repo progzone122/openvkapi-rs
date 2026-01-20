@@ -132,7 +132,7 @@
 | newsfeed.deleteBan | ❌ |
 | newsfeed.get | ✅ |
 | newsfeed.getBanned | ❌ |
-| newsfeed.getGlobal | ❌ |
+| newsfeed.getGlobal | ✅ |
 
 ### Notes
 | Method | Implemented? |
