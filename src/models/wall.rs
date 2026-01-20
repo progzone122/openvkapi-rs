@@ -6,6 +6,10 @@ use crate::models::{groups, newsfeed, user};
 pub struct WallGetResponse {
     pub items: Vec<newsfeed::Post>,
     pub count: usize,
-    pub profiles: Vec<user::User>,
-    pub groups: Vec<groups::Group>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub profiles: Option<Vec<user::User>>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub groups: Option<Vec<groups::Group>>,
 }
