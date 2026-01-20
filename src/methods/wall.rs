@@ -1,6 +1,7 @@
 use serde::Serialize;
 
-use crate::Client;
+use crate::methods::{ApiRequest, RequestBuilder};
+use crate::{Client, error::ApiError, models::wall::WallGetResponse};
 
 pub struct WallMethods<'a> {
     client: &'a Client,
@@ -83,5 +84,12 @@ impl<'a> WallGetRequest<'a> {
     pub fn extended(mut self) -> Self {
         self.extended = Some(1);
         self
+    }
+
+    pub async fn send(self) -> Result<WallGetResponse, ApiError> {
+        ApiRequest::new(self.client, "wall.get", self)
+            .get()
+            .send()
+            .await
     }
 }
