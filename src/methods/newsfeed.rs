@@ -93,7 +93,7 @@ pub struct NewsFeedGetRequest<'a> {
     count: Option<usize>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
-    extended: Option<usize>,
+    extended: Option<u8>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(rename = "forGodSakePleaseDoNotReportAboutMyOnlineActivity")]
@@ -138,7 +138,7 @@ impl<'a> NewsFeedGetRequest<'a> {
     }
 
     /// Enables extended response.
-    pub fn extended(mut self, v: usize) -> Self {
+    pub fn extended(mut self, v: u8) -> Self {
         self.extended = Some(v);
         self
     }
