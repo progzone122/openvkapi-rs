@@ -1,14 +1,22 @@
 pub mod auth;
+pub mod newsfeed;
 pub mod ovk;
 pub mod users;
-pub mod newsfeed;
+pub mod wall;
 
 use std::marker::PhantomData;
 
 use async_trait::async_trait;
 use serde::Serialize;
 
-use crate::{Client, error::ApiError, methods::{auth::AuthMethods, newsfeed::NewsFeedMethods, ovk::OvkMethods, users::UsersMethods}};
+use crate::{
+    Client,
+    error::ApiError,
+    methods::{
+        auth::AuthMethods, newsfeed::NewsFeedMethods, ovk::OvkMethods, users::UsersMethods,
+        wall::WallMethods,
+    },
+};
 
 impl Client {
     pub fn auth(&self) -> AuthMethods<'_> {
@@ -22,6 +30,9 @@ impl Client {
     }
     pub fn newsfeed(&self) -> NewsFeedMethods<'_> {
         NewsFeedMethods::new(self)
+    }
+    pub fn wall(&self) -> WallMethods<'_> {
+        WallMethods::new(self)
     }
 }
 
@@ -55,20 +66,20 @@ impl<'a, P, R> ApiRequest<'a, P, R> {
             params: params.into(),
             http_method: HttpMethod::Get,
             raw_path: false,
-            _response: PhantomData
+            _response: PhantomData,
         }
     }
-    
+
     pub fn post(mut self) -> Self {
         self.http_method = HttpMethod::Post;
         self
     }
-    
+
     pub fn get(mut self) -> Self {
         self.http_method = HttpMethod::Get;
         self
     }
-    
+
     pub fn raw_path(mut self) -> Self {
         self.raw_path = true;
         self
@@ -85,8 +96,16 @@ where
 
     async fn send(self) -> Result<Self::Response, ApiError> {
         match self.http_method {
-            HttpMethod::Get => self.client.get(self.method, &self.params, self.raw_path).await,
-            HttpMethod::Post => self.client.post(self.method, &self.params, self.raw_path).await,
+            HttpMethod::Get => {
+                self.client
+                    .get(self.method, &self.params, self.raw_path)
+                    .await
+            }
+            HttpMethod::Post => {
+                self.client
+                    .post(self.method, &self.params, self.raw_path)
+                    .await
+            }
         }
     }
 }

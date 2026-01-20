@@ -1,8 +1,9 @@
 pub mod auth;
 pub mod groups;
+pub mod newsfeed;
 pub mod ovk;
 pub mod user;
-pub mod newsfeed;
+pub mod wall;
 
 use serde::Deserialize;
 
