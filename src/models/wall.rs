@@ -13,3 +13,8 @@ pub struct WallGetResponse {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub groups: Option<Vec<groups::Group>>,
 }
+
+#[derive(Debug, Deserialize)]
+pub struct WallPostResponse {
+    pub post_id: usize,
+}
