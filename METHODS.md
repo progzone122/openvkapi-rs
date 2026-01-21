@@ -238,6 +238,6 @@
 | wall.getComment | ❌ |
 | wall.getComments | ❌ |
 | wall.pin | ❌ |
-| wall.post | ❌ |
+| wall.post | ✅ |
 | wall.repost | ❌ |
 | wall.unpin | ❌ |
