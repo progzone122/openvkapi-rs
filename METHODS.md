@@ -229,7 +229,7 @@
 | ------ | ------------ |
 | wall.checkCopyrightLink | ❌ |
 | wall.createComment | ❌ |
-| wall.delete | ❌ |
+| wall.delete | ✅ |
 | wall.deleteComment | ❌ |
 | wall.edit | ❌ |
 | wall.editComment | ❌ |
