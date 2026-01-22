@@ -46,6 +46,25 @@ impl<'a> WallMethods<'a> {
     pub fn post(&self, owner_id: usize, message: impl Into<String>) -> WallPostRequest<'a> {
         WallPostRequest::new(self.client, owner_id, message.into())
     }
+
+    /// Deletes post.
+    ///
+    /// Returns 1 if success.
+    ///
+    /// # Params
+    /// * owner_id (usize) - Owner id
+    /// * post_id (usize) - Post id
+    ///
+    /// https://docs.ovk.to/openvk_engine/api/methods/wall/delete
+
+    pub fn delete(&self, owner_id: usize, post_id: usize) -> ApiRequest<'a, WallDeleteRequest, u8> {
+        // Будет падать с ошибкой пока в ovk api не сделают чтобы возврощало JSON.
+        ApiRequest::new(
+            self.client,
+            "wall.delete",
+            WallDeleteRequest { owner_id, post_id },
+        )
+    }
 }
 
 // get
@@ -194,4 +213,11 @@ impl<'a> WallPostRequest<'a> {
             .send()
             .await
     }
+}
+
+// post
+#[derive(Debug, Serialize)]
+pub struct WallDeleteRequest {
+    owner_id: usize,
+    post_id: usize,
 }
