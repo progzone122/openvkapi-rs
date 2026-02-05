@@ -1,4 +1,5 @@
 ## Methods
+### Information: most methods have not yet been implemented (almost all of them) 
 ### Authorization
 | Method | Implemented? |
 | ------ | ------------ |

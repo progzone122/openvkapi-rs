@@ -1,5 +1,5 @@
 # openvkapi-rs
-> АХТУНГ! WARNING!
+> ACHTUNG!!! WARNING!!!
 >
 > The project is in the early stages of development, many features have not yet been implemented, and errors are possible.
 
@@ -14,3 +14,6 @@ New methods will be added gradually, depending on developer requests, but in the
 
 ## Implemented methods
 Read [METHODS.md](METHODS.md), which specifies the implementation status of each method.
+
+## License
+No license has been selected for the project yet. Still waiting for the author to choose one.
