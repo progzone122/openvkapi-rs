@@ -46,7 +46,12 @@ impl Client {
 impl Default for Client {
     fn default() -> Self {
         Self {
-            http: reqwest::Client::new(),
+            http: reqwest::Client::builder()
+                .cookie_store(true)
+                .user_agent("openvkapi-rs")
+                .build()
+                .unwrap_or_else(|_| reqwest::Client::new()),
+
             base_url: String::from("http://localhost:8080"),
             token: String::new(),
             raw_path: false,
