@@ -254,7 +254,7 @@
 | wall.checkCopyrightLink | ❌           |
 | wall.createComment      | ✅           |
 | wall.delete             | ✅           |
-| wall.deleteComment      | ❌           |
+| wall.deleteComment      | ✅           |
 | wall.edit               | ❌           |
 | wall.editComment        | ❌           |
 | wall.get                | ✅           |

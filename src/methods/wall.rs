@@ -91,6 +91,34 @@ impl<'a> WallMethods<'a> {
     pub fn create_comment(&self, owner_id: usize, post_id: usize) -> CreateCommentRequest<'a> {
         CreateCommentRequest::new(self.client, owner_id, post_id)
     }
+
+    /// Deletes a comment on a post on a user wall or community wall.
+    ///
+    /// # Params
+    /// * comment_id (usize)
+    ///
+    /// # Example
+    /// ```rust
+    /// client
+    ///     .wall()
+    ///     .delete_comment(3)
+    ///     .send()
+    ///     .await;
+    /// ```
+    ///
+    /// https://github.com/OpenVK/docs/blob/master/docs/openvk_engine/api/methods/wall/deleteComment.md
+    ///
+    pub fn delete_comment(
+        &'a self,
+        comment_id: usize,
+    ) -> ApiRequest<'a, DeleteCommentParams, usize> {
+        ApiRequest::new(
+            self.client,
+            "wall.deleteComment",
+            DeleteCommentParams { comment_id },
+        )
+        .post()
+    }
 }
 
 // get
@@ -307,4 +335,10 @@ impl<'a> CreateCommentRequest<'a> {
             .send()
             .await
     }
+}
+
+// delete_comment
+#[derive(Debug, Serialize)]
+pub struct DeleteCommentParams {
+    comment_id: usize,
 }
