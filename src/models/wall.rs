@@ -18,3 +18,9 @@ pub struct WallGetResponse {
 pub struct WallPostResponse {
     pub post_id: usize,
 }
+
+#[derive(Debug, Deserialize)]
+pub struct CreateCommentResponse {
+    pub comment_id: usize,
+    pub parents_stack: Vec<()>, // Один хуй не используется в апи
+}

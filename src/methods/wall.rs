@@ -1,7 +1,8 @@
 use serde::Serialize;
 
 use crate::methods::{ApiRequest, RequestBuilder};
-use crate::models::wall::WallPostResponse;
+use crate::models::wall::{CreateCommentResponse, WallPostResponse};
+use crate::utils;
 use crate::{Client, error::ApiError, models::wall::WallGetResponse};
 
 pub struct WallMethods<'a> {
@@ -64,6 +65,31 @@ impl<'a> WallMethods<'a> {
             "wall.delete",
             WallDeleteRequest { owner_id, post_id },
         )
+    }
+
+    /// Adds a comment to a post on a user wall or community wall.
+    ///
+    /// # Params
+    /// * owner_id
+    /// * post_id
+    /// * message
+    /// * from_group
+    /// * attachments
+    ///
+    /// # Example
+    /// ```rust
+    /// client
+    ///    .wall()
+    ///    .create_comment(user_id, post_id)
+    ///    .message("Hello world from openvkapi-rs!")
+    ///    .attachments(vec!["photo2_1"])
+    ///    .send()
+    ///    .await;
+    /// ```
+    /// https://github.com/OpenVK/docs/blob/master/docs/openvk_engine/api/methods/wall/createComment.md
+    ///
+    pub fn create_comment(&self, owner_id: usize, post_id: usize) -> CreateCommentRequest<'a> {
+        CreateCommentRequest::new(self.client, owner_id, post_id)
     }
 }
 
@@ -220,4 +246,65 @@ impl<'a> WallPostRequest<'a> {
 pub struct WallDeleteRequest {
     owner_id: usize,
     post_id: usize,
+}
+
+// createComment
+#[derive(Debug, Serialize)]
+pub struct CreateCommentRequest<'a> {
+    #[serde(skip)]
+    client: &'a Client,
+
+    owner_id: usize,
+    post_id: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    message: Option<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    from_group: Option<usize>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    attachments: Option<String>,
+}
+
+impl<'a> CreateCommentRequest<'a> {
+    pub fn new(client: &'a Client, owner_id: usize, post_id: usize) -> Self {
+        Self {
+            client,
+            owner_id,
+            post_id,
+            message: None,
+            from_group: None,
+            attachments: None,
+        }
+    }
+
+    pub fn message<T>(mut self, v: T) -> Self
+    where
+        T: Into<String>,
+    {
+        self.message = Some(v.into());
+        self
+    }
+
+    pub fn from_group(mut self, v: usize) -> Self {
+        self.from_group = Some(v);
+        self
+    }
+
+    pub fn attachments<T, I>(mut self, v: I) -> Self
+    where
+        T: AsRef<str>,
+        I: IntoIterator<Item = T>,
+    {
+        self.attachments = Some(utils::csv::<I, T>(v));
+        self
+    }
+
+    pub async fn send(self) -> Result<CreateCommentResponse, ApiError> {
+        ApiRequest::new(self.client, "wall.createComment", self)
+            .get()
+            .post()
+            .send()
+            .await
+    }
 }
