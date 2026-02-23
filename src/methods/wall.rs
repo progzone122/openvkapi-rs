@@ -1,7 +1,7 @@
 use serde::Serialize;
 
 use crate::methods::{ApiRequest, RequestBuilder};
-use crate::models::wall::{CreateCommentResponse, WallPostResponse};
+use crate::models::wall::{CreateCommentResponse, WallGetByIdResponse, WallPostResponse};
 use crate::utils;
 use crate::{Client, error::ApiError, models::wall::WallGetResponse};
 
@@ -39,6 +39,12 @@ impl<'a> WallMethods<'a> {
     ///
     pub fn get(&self, owner_id: usize) -> WallGetRequest<'a> {
         WallGetRequest::new(self.client, owner_id)
+    }
+
+    /// Returns post(s) by pretty ID (like 1_3 or 32_3).
+    ///
+    pub fn get_by_id(&self, id: &str) -> GetByIdRequest<'a> {
+        GetByIdRequest::new(self.client, id)
     }
 
     /// Creates post on wall.
@@ -171,6 +177,49 @@ impl<'a> WallGetRequest<'a> {
     pub async fn send(self) -> Result<WallGetResponse, ApiError> {
         ApiRequest::new(self.client, "wall.get", self)
             .get()
+            .send()
+            .await
+    }
+}
+
+// get_by_id
+#[derive(Debug, Serialize)]
+pub struct GetByIdRequest<'a> {
+    #[serde(skip)]
+    client: &'a Client,
+
+    posts: String,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    fields: Option<Vec<String>>,
+
+    extended: u8,
+}
+
+impl<'a> GetByIdRequest<'a> {
+    pub fn new(client: &'a Client, post_id: &str) -> Self {
+        Self {
+            client,
+            posts: post_id.into(),
+            fields: None,
+            extended: 0,
+        }
+    }
+
+    pub fn fields(mut self, v: impl Into<Vec<String>>) -> Self {
+        self.fields = Some(v.into());
+        self
+    }
+
+    pub fn extended(mut self, v: bool) -> Self {
+        self.extended = v.into();
+        self
+    }
+
+    pub async fn send(self) -> Result<WallGetByIdResponse, ApiError> {
+        ApiRequest::new(self.client, "wall.getById", self)
+            .get()
+            .post()
             .send()
             .await
     }

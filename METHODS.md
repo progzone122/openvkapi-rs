@@ -258,7 +258,7 @@
 | wall.edit               | ❌           |
 | wall.editComment        | ❌           |
 | wall.get                | ✅           |
-| wall.getById            | ❌           |
+| wall.getById            | ✅           |
 | wall.getComment         | ❌           |
 | wall.getComments        | ❌           |
 | wall.pin                | ❌           |

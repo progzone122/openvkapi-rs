@@ -15,6 +15,11 @@ pub struct WallGetResponse {
 }
 
 #[derive(Debug, Deserialize)]
+pub struct WallGetByIdResponse {
+    pub items: Vec<newsfeed::Post>,
+}
+
+#[derive(Debug, Deserialize)]
 pub struct WallPostResponse {
     pub post_id: usize,
 }
