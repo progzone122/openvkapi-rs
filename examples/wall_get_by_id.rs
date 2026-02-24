@@ -9,12 +9,12 @@ async fn main() {
 
     client.set_token(ACCESS_TOKEN);
 
-    let post_id: &str = "2_20";
+    let ids = ["2_20"];
 
-    let posts = client.wall().get_by_id(post_id).send().await;
+    let posts = client.wall().get_by_id(ids).send().await;
 
     match posts {
-        Ok(res) => println!("[OK] Post {} getById response:\n{:#?}", post_id, res),
+        Ok(res) => println!("[OK] Posts {:?} getById response:\n{:#?}", ids, res),
         Err(ApiError::OpenVk { code, message }) => eprintln!("[OVK ERROR ({})]: {}", code, message),
         Err(e) => eprintln!("[ERROR]: {:#?}", e),
     }

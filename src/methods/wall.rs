@@ -2,7 +2,7 @@ use serde::Serialize;
 
 use crate::methods::{ApiRequest, RequestBuilder};
 use crate::models::wall::{CreateCommentResponse, WallGetByIdResponse, WallPostResponse};
-use crate::utils;
+use crate::utils::{self, csv};
 use crate::{Client, error::ApiError, models::wall::WallGetResponse};
 
 pub struct WallMethods<'a> {
@@ -43,8 +43,12 @@ impl<'a> WallMethods<'a> {
 
     /// Returns post(s) by pretty ID (like 1_3 or 32_3).
     ///
-    pub fn get_by_id(&self, id: &str) -> GetByIdRequest<'a> {
-        GetByIdRequest::new(self.client, id)
+    pub fn get_by_id<T, I>(&self, ids: I) -> GetByIdRequest<'a>
+    where
+        T: AsRef<str>,
+        I: IntoIterator<Item = T>,
+    {
+        GetByIdRequest::new::<T, I>(self.client, utils::csv(ids))
     }
 
     /// Creates post on wall.
@@ -197,10 +201,10 @@ pub struct GetByIdRequest<'a> {
 }
 
 impl<'a> GetByIdRequest<'a> {
-    pub fn new(client: &'a Client, post_id: &str) -> Self {
+    pub fn new<T, I>(client: &'a Client, post_ids: String) -> Self {
         Self {
             client,
-            posts: post_id.into(),
+            posts: post_ids,
             fields: None,
             extended: 0,
         }
