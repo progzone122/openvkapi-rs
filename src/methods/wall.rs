@@ -43,6 +43,21 @@ impl<'a> WallMethods<'a> {
 
     /// Returns post(s) by pretty ID (like 1_3 or 32_3).
     ///
+    /// # Params
+    /// * `posts` (Vec<String>)
+    /// * `fields` (Vec<String>)
+    /// * `extended` (bool)
+    ///
+    /// # Example
+    /// ```rust
+    /// client
+    ///     .wall()
+    ///     .get_by_id(["2_20"])
+    ///     .fields(["sex"]) // Эта хрень не реализована в апи, пока не трогайте
+    ///     .extended(true)
+    ///     .send()
+    ///     .await;
+    /// ```
     pub fn get_by_id<T, I>(&self, ids: I) -> GetByIdRequest<'a>
     where
         T: AsRef<str>,

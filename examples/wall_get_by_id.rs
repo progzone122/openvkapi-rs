@@ -11,7 +11,13 @@ async fn main() {
 
     let ids = ["2_20"];
 
-    let posts = client.wall().get_by_id(ids).send().await;
+    let posts = client
+        .wall()
+        .get_by_id(ids)
+        // .fields(vec!["sex".to_string()]) Эта хрень не реализована в апи, пока не трогайте
+        .extended(true)
+        .send()
+        .await;
 
     match posts {
         Ok(res) => println!("[OK] Posts {:?} getById response:\n{:#?}", ids, res),
