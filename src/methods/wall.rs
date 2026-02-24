@@ -2,7 +2,7 @@ use serde::Serialize;
 
 use crate::methods::{ApiRequest, RequestBuilder};
 use crate::models::wall::{CreateCommentResponse, WallGetByIdResponse, WallPostResponse};
-use crate::utils::{self, csv};
+use crate::utils::{self};
 use crate::{Client, error::ApiError, models::wall::WallGetResponse};
 
 pub struct WallMethods<'a> {
@@ -210,7 +210,7 @@ pub struct GetByIdRequest<'a> {
     posts: String,
 
     #[serde(skip_serializing_if = "Option::is_none")]
-    fields: Option<Vec<String>>,
+    fields: Option<String>,
 
     extended: u8,
 }
@@ -225,8 +225,12 @@ impl<'a> GetByIdRequest<'a> {
         }
     }
 
-    pub fn fields(mut self, v: impl Into<Vec<String>>) -> Self {
-        self.fields = Some(v.into());
+    pub fn fields<T, I>(mut self, v: impl Into<Vec<String>>) -> Self
+    where
+        T: AsRef<str>,
+        I: IntoIterator<Item = T>,
+    {
+        self.fields = Some(utils::csv(v.into()));
         self
     }
 
